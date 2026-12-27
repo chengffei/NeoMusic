@@ -2081,6 +2081,43 @@ final class NeteaseHomeDynamicFeedTests: XCTestCase {
         XCTAssertEqual(NeteaseHomeStore.uniqueArtistNames(from: [untagged, decoded]), ["独立乐队"])
     }
 
+    func testPlaybackReportingIsOffByDefaultAndSendsNothing() async throws {
+        try await Task { @MainActor in
+            let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: tempDir) }
+            let suiteName = "NeteaseReportOff-\(UUID().uuidString)"
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+            defer { defaults.removePersistentDomain(forName: suiteName) }
+            let session = NeteaseFavoriteRouteProtocol.session(routes: ["/eapi/feedback/weblog": #"{"code":200}"#])
+            defer { session.invalidateAndCancel() }
+            let transport = NeteaseAccountClient(session: session, deviceID: "FIXEDDEVICE12345678901234567890123456")
+            let store = NeteaseMusicStore(client: NeteaseMusicClient(transport: transport), directory: tempDir, defaults: defaults)
+            let saved = NeteaseSavedSession(
+                profile: NeteaseProfile(userID: 1, nickname: "Tester", avatarURL: nil),
+                credential: try NeteaseCredential(musicU: "token", csrf: "csrf")
+            )
+            await store.activate(saved, refresh: false)
+            store.updateOfflineStatus(false)
+
+            store.recordPlaybackStart(ownerID: "1", songID: 103, sourceID: 900)
+            store.recordPlaybackDuration(ownerID: "1", songID: 103, sourceID: 900, seconds: 120)
+            store.savePlaybackReportDraft(ownerID: "1", songID: 103, sourceID: 900, sourceType: .list, seconds: 30, downloaded: false)
+            XCTAssertTrue(store.playbackReports.loadForFlush(ownerID: 1, promoteDraft: true).isEmpty)
+
+            // 升级前遗留的待报记录也不能发出去。
+            let now = Date()
+            store.playbackReports.append(NeteasePendingPlaybackReport(
+                id: UUID(), ownerID: 1, songID: 103, sourceID: 900, sourceType: .list,
+                seconds: 120, endReason: .playend, downloaded: false, wifi: true, recordedAt: now
+            ), now: now)
+            store.flushPendingPlaybackReports(now: now)
+            await store.playbackReportChain?.value
+            await store.flushPendingPlaybackReportsBeforeLogout(whileCurrent: { true })
+
+            XCTAssertEqual(NeteaseFavoriteRouteProtocol.state.withLock(\.paths), [])
+        }.value
+    }
+
     func testPlaybackReportFlushDropsClientRejectedEntryWithoutBlockingSubsequentReports() async throws {
         try await Task { @MainActor in
             let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -2095,6 +2132,7 @@ final class NeteaseHomeDynamicFeedTests: XCTestCase {
             defer { session.invalidateAndCancel() }
             let transport = NeteaseAccountClient(session: session, deviceID: "FIXEDDEVICE12345678901234567890123456")
             let store = NeteaseMusicStore(client: NeteaseMusicClient(transport: transport), directory: tempDir, defaults: defaults)
+            store.playbackReportingEnabled = true
             let saved = NeteaseSavedSession(
                 profile: NeteaseProfile(userID: 1, nickname: "Tester", avatarURL: nil),
                 credential: try NeteaseCredential(musicU: "token", csrf: "csrf")
@@ -2135,6 +2173,7 @@ final class NeteaseHomeDynamicFeedTests: XCTestCase {
             defer { session.invalidateAndCancel() }
             let transport = NeteaseAccountClient(session: session, deviceID: "FIXEDDEVICE12345678901234567890123456")
             let store = NeteaseMusicStore(client: NeteaseMusicClient(transport: transport), directory: tempDir, defaults: defaults)
+            store.playbackReportingEnabled = true
             let saved = NeteaseSavedSession(
                 profile: NeteaseProfile(userID: 1, nickname: "Tester", avatarURL: nil),
                 credential: try NeteaseCredential(musicU: "token", csrf: "csrf")

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Usage: bash scripts/deploy-device.sh [Release|Debug] [--no-launch]
 # Builds NeoMusic (and NeoMusicWidget) signed with the 1-year Apple Developer
-# identity configured in Config/Signing.local.xcconfig (com.elsterlee.NeoMusic +
-# group.com.elsterlee.NeoMusic) and overwrites the existing app in-place on the
+# identity configured in Config/Signing.local.xcconfig (com.chengffei.NeoMusic +
+# group.com.chengffei.NeoMusic) and overwrites the existing app in-place on the
 # connected iPhone without losing user data.
 set -euo pipefail
 
@@ -79,8 +79,8 @@ codesign --verify --strict "$WIDGET"
 
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
 SIGNED_TEAM=$(codesign -dv "$APP" 2>&1 | awk -F'=' '/^TeamIdentifier=/ {print $2; exit}')
-if [[ "$BUNDLE_ID" != "com.elsterlee.NeoMusic" ]]; then
-  echo "Bundle ID 异常 ($BUNDLE_ID != com.elsterlee.NeoMusic)，已中止以防误覆盖其他应用。" >&2
+if [[ "$BUNDLE_ID" != "com.chengffei.NeoMusic" ]]; then
+  echo "Bundle ID 异常 ($BUNDLE_ID != com.chengffei.NeoMusic)，已中止以防误覆盖其他应用。" >&2
   exit 1
 fi
 if [[ "$SIGNED_TEAM" != "$TEAM_ID" ]]; then

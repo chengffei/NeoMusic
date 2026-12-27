@@ -33,10 +33,10 @@ import plistlib, subprocess, sys
 app = Path(sys.argv[1])
 info = plistlib.loads((app / "Info.plist").read_bytes())
 assert info["CFBundleShortVersionString"] == sys.argv[2]
-assert info["CFBundleIdentifier"] == "com.elsterlee.NeoMusic"
+assert info["CFBundleIdentifier"] == "com.chengffei.NeoMusic"
 widget = app / "PlugIns/NeoMusicWidget.appex"
 widget_info = plistlib.loads((widget / "Info.plist").read_bytes())
-assert widget_info["CFBundleIdentifier"] == "com.elsterlee.NeoMusic.Widget"
+assert widget_info["CFBundleIdentifier"] == "com.chengffei.NeoMusic.Widget"
 for key in ("CFBundleShortVersionString", "CFBundleVersion"):
     assert widget_info[key] == info[key], f"小组件与主应用的 {key} 不一致"
 assert info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "NeoMusicIcon"

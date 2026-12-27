@@ -275,7 +275,7 @@ extension NeteaseMusicStore {
     }
 
     func recordPlaybackStart(ownerID: String, songID: Int64, sourceID: Int64?) {
-        guard !isOffline, songID > 0, let userID, String(userID) == ownerID, let credential else { return }
+        guard playbackReportingEnabled, !isOffline, songID > 0, let userID, String(userID) == ownerID, let credential else { return }
         enqueuePlaybackReport(ownerID: ownerID, credential: credential) { [client] activeCredential in
             try await client.reportPlaybackStart(songID: songID, sourceID: sourceID, credential: activeCredential)
         }
@@ -291,7 +291,7 @@ extension NeteaseMusicStore {
         downloaded: Bool = false,
         recordedAt: Date = Date()
     ) {
-        guard songID > 0, seconds > 0, let userID, String(userID) == ownerID, credential != nil else { return }
+        guard playbackReportingEnabled, songID > 0, seconds > 0, let userID, String(userID) == ownerID, credential != nil else { return }
         let entry = NeteasePendingPlaybackReport(
             id: UUID(),
             ownerID: userID,
@@ -319,7 +319,7 @@ extension NeteaseMusicStore {
         downloaded: Bool,
         recordedAt: Date = Date()
     ) {
-        guard songID > 0, seconds > 0, let userID, String(userID) == ownerID, credential != nil else { return }
+        guard playbackReportingEnabled, songID > 0, seconds > 0, let userID, String(userID) == ownerID, credential != nil else { return }
         let draft = NeteasePendingPlaybackReport(
             id: UUID(),
             ownerID: userID,
@@ -341,7 +341,7 @@ extension NeteaseMusicStore {
     }
 
     func flushPendingPlaybackReports(promoteDraft: Bool = false, now: Date = Date()) {
-        guard !isOffline, let userID, let credential else { return }
+        guard playbackReportingEnabled, !isOffline, let userID, let credential else { return }
         let revision = generation
         let previous = playbackReportChain
         let task = sessionScope.task { [self] in
@@ -378,7 +378,7 @@ extension NeteaseMusicStore {
     }
 
     func flushPendingPlaybackReportsBeforeLogout(whileCurrent: @escaping @MainActor () -> Bool) async {
-        guard !isOffline, let userID, let credential else { return }
+        guard playbackReportingEnabled, !isOffline, let userID, let credential else { return }
         let entries = playbackReports.loadForFlush(ownerID: userID, promoteDraft: true)
         guard !entries.isEmpty else { return }
         if let pending = playbackReportChain {

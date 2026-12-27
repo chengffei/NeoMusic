@@ -62,6 +62,8 @@ final class NeteaseMusicStore {
     let streamCache: OnlineAudioCacheStore
     @ObservationIgnored let pages: NeteasePageCache
     @ObservationIgnored let playbackReports: NeteasePlaybackReportStore
+    /// 个人版默认不向网易云上报听歌记录，降低账号风控风险。
+    @ObservationIgnored var playbackReportingEnabled = false
     @ObservationIgnored let artworkLoader: ScopedArtworkLoader
     @ObservationIgnored let cacheWriter: KeyedPageCacheWriter
     var artworkCache: NeteaseArtworkCache { artworkLoader.cache }

@@ -1314,7 +1314,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 0.3.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elsterlee.NeoMusic.Widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chengffei.NeoMusic.Widget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1433,7 +1433,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 0.3.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elsterlee.NeoMusic.Widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chengffei.NeoMusic.Widget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1456,7 +1456,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.3.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elsterlee.NeoMusic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chengffei.NeoMusic;
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "NeoMusic/NeoMusic-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1536,7 +1536,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.3.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.elsterlee.NeoMusic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chengffei.NeoMusic;
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "NeoMusic/NeoMusic-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";

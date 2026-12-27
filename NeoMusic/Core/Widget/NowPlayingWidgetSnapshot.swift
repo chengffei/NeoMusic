@@ -1,7 +1,7 @@
 import Foundation
 
 enum NowPlayingWidgetConstants {
-    static let appGroupID = "group.com.elsterlee.NeoMusic"
+    static let appGroupID = "group.com.chengffei.NeoMusic"
     static let widgetKind = "com.elsterlee.NeoMusic.NowPlayingCover"
 }
 
